@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMoto: bike readings and ride recording for the TVS Apache RTR 200 4V</title>
+<meta name="description" content="Free Android app that reads speed, revs, gear and odometer from the TVS Apache RTR 200 4V over Bluetooth and records your rides. No account; your ride data stays on your phone.">
+<meta name="theme-color" content="#2E3236">
+<style>
+:root {
+  --asphalt: #2E3236; --glass: #151A1D; --cyan: #9BE3F0; --kerb: #F2C230; --amber: #F2A33A;
+  --paper: #ECEBE6; --ink: #1D2023; --ink-soft: #4E5358; --rule: #C9C8C1; --on-road: #F1F0EA; --on-road-soft: #B9BEC2;
+  --narrow: "Roboto Condensed", "Arial Narrow", sans-serif-condensed, "Helvetica Neue", system-ui, sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 17px/1.55 var(--text); color: var(--ink); background: var(--paper); }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--kerb); outline-offset: 3px; border-radius: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+/* The road: hero on asphalt */
+.road { background: var(--asphalt); color: var(--on-road); padding: 28px 0 64px; }
+.mark { font: 700 22px/1 var(--narrow); font-stretch: condensed; letter-spacing: .01em; margin: 0 0 48px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+h1 { font: 700 clamp(38px, 5.4vw, 60px)/1.02 var(--narrow); font-stretch: condensed; letter-spacing: -.005em; margin: 0 0 20px; max-width: 13ch; }
+.lede { font-size: 19px; color: var(--on-road-soft); margin: 0 0 28px; max-width: 34em; }
+.get { display: inline-block; background: var(--kerb); color: var(--ink); font: 700 19px/1 var(--text); text-decoration: none;
+  padding: 18px 26px; border-radius: 4px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.get:hover { background: #F6CF55; }
+.get:active { box-shadow: none; transform: translateY(1px); }
+.facts { margin: 14px 0 0; font-size: 15px; color: var(--on-road-soft); }
+
+/* The cluster: the one loud thing */
+.cluster { margin: 0; background: var(--glass); border-radius: 22px 22px 34px 34px; padding: 26px 28px 24px;
+  box-shadow: inset 0 0 0 2px #262D31, inset 0 18px 40px rgba(255,255,255,.035); }
+.bars { display: block; width: 100%; height: auto; }
+.b { fill: rgba(155,227,240,.09); } .b.on { fill: var(--cyan); } .b.red.on { fill: var(--kerb); }
+.row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 14px; }
+.speed { display: flex; align-items: flex-end; gap: 10px; }
+.speed svg { width: clamp(150px, 22vw, 230px); height: auto; }
+.s { fill: rgba(155,227,240,.07); } .s.on { fill: var(--cyan); }
+.cluster .on { filter: drop-shadow(0 0 5px rgba(155,227,240,.35)); }
+.unit { font: 600 17px/1 var(--narrow); color: var(--cyan); padding-bottom: 6px; }
+.gear { display: grid; justify-items: center; gap: 6px; }
+.gear svg { width: clamp(40px, 5.5vw, 56px); height: auto; padding: 8px 9px; border: 2px solid rgba(155,227,240,.35); border-radius: 8px; box-sizing: content-box; }
+.small { font: 600 15px/1 var(--narrow); color: var(--cyan); }
+.lamp { font: 700 14px/1 var(--narrow); color: rgba(242,163,58,.16); border: 2px solid currentColor; border-radius: 50%; padding: 9px 6px; letter-spacing: .02em; }
+.lamp.on { color: var(--amber); filter: drop-shadow(0 0 6px rgba(242,163,58,.5)); }
+.cluster figcaption { margin-top: 18px; font-size: 14px; color: #8C979C; }
+
+/* The manual */
+.manual { padding: 64px 0 24px; }
+.manual section { max-width: 40em; margin: 0 0 56px; }
+h2 { font: 700 30px/1.15 var(--narrow); font-stretch: condensed; margin: 0 0 16px; }
+.manual p { margin: 0 0 14px; }
+table { width: 100%; border-collapse: collapse; margin: 4px 0 16px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; width: 38%; padding-right: 16px; }
+td { color: var(--ink-soft); }
+td::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; border: 2px solid var(--ink); vertical-align: 1px; }
+td.yes::before { background: var(--ink); }
+td.maybe::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.note { color: var(--ink-soft); font-size: 16px; }
+ul, ol { margin: 0 0 14px; padding-left: 1.3em; }
+li { margin: 0 0 8px; } li::marker { font-weight: 700; }
+details { border-top: 1px solid var(--rule); padding-top: 14px; }
+summary { cursor: pointer; font-weight: 600; }
+code { font: 14px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; word-break: break-all; background: #E1E0DA; padding: 2px 5px; border-radius: 3px; }
+footer { border-top: 1px solid var(--rule); padding: 24px 0 48px; font-size: 15px; color: var(--ink-soft); }
+footer p { margin: 0 0 8px; max-width: 46em; }
+
+@media (max-width: 820px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .get { display: block; text-align: center; padding: 17px 16px; }
+  .row { gap: 10px; }
+  .speed svg { width: 38vw; }
+  .gear svg { width: 9vw; padding: 6px 7px; }
+  .unit { font-size: 15px; }
+  .lamp { font-size: 12px; padding: 8px 5px; }
+  .mark { margin-bottom: 32px; }
+  .cluster { padding: 20px 18px 18px; border-radius: 18px 18px 26px 26px; }
+}
+</style>
+</head>
+<body>
+<header class="road">
+  <div class="wrap">
+    <p class="mark">OpenMoto</p>
+    <div class="hero">
+      <div>
+        <h1>The bike's own speed, revs and gear, on your phone.</h1>
+        <p class="lede">OpenMoto reads the TVS Apache RTR 200 4V over Bluetooth and records your rides. Free, no account, and your ride data stays on your phone.</p>
+        <a class="get" href="https://github.com/Sammed-NJ/openmoto/releases/latest/download/OpenMoto.apk">Download OpenMoto for Android</a>
+        <p class="facts">Version 0.0.10008, 41.5 MB, for Android 12 or newer.</p>
+      </div>
+      <figure class="cluster" role="img" aria-label="Readout from a real ride: 61 km per hour in fifth gear at 4,250 rpm, ABS lamp off">
+        <svg class="bars" viewBox="0 0 296 60" aria-hidden="true"><rect class="b on" x="0" y="44.0" width="11" height="14.0" rx="1.5"/><rect class="b on" x="15" y="41.8" width="11" height="16.2" rx="1.5"/><rect class="b on" x="30" y="39.6" width="11" height="18.4" rx="1.5"/><rect class="b on" x="45" y="37.4" width="11" height="20.6" rx="1.5"/><rect class="b on" x="60" y="35.2" width="11" height="22.8" rx="1.5"/><rect class="b on" x="75" y="33.0" width="11" height="25.0" rx="1.5"/><rect class="b on" x="90" y="30.8" width="11" height="27.2" rx="1.5"/><rect class="b on" x="105" y="28.6" width="11" height="29.4" rx="1.5"/><rect class="b on" x="120" y="26.4" width="11" height="31.6" rx="1.5"/><rect class="b" x="135" y="24.2" width="11" height="33.8" rx="1.5"/><rect class="b" x="150" y="22.0" width="11" height="36.0" rx="1.5"/><rect class="b" x="165" y="19.8" width="11" height="38.2" rx="1.5"/><rect class="b" x="180" y="17.6" width="11" height="40.4" rx="1.5"/><rect class="b" x="195" y="15.4" width="11" height="42.6" rx="1.5"/><rect class="b" x="210" y="13.2" width="11" height="44.8" rx="1.5"/><rect class="b" x="225" y="11.0" width="11" height="47.0" rx="1.5"/><rect class="b red" x="240" y="8.8" width="11" height="49.2" rx="1.5"/><rect class="b red" x="255" y="6.6" width="11" height="51.4" rx="1.5"/><rect class="b red" x="270" y="4.4" width="11" height="53.6" rx="1.5"/><rect class="b red" x="285" y="2.2" width="11" height="55.8" rx="1.5"/></svg>
+        <div class="row">
+          <div class="speed"><svg class="spd" viewBox="0 0 220 100" aria-hidden="true"><g transform="skewX(-6) translate(6,0)"><g data-d="0" transform="translate(8,0)"><polygon data-s="a" class="s" points="7,5 12,0 44,0 49,5 44,10 12,10"/><polygon data-s="g" class="s" points="7,50 12,45 44,45 49,50 44,55 12,55"/><polygon data-s="d" class="s" points="7,95 12,90 44,90 49,95 44,100 12,100"/><polygon data-s="f" class="s" points="5,7 10,12 10,43 5,48 0,43 0,12"/><polygon data-s="b" class="s" points="51,7 56,12 56,43 51,48 46,43 46,12"/><polygon data-s="e" class="s" points="5,52 10,57 10,88 5,93 0,88 0,57"/><polygon data-s="c" class="s" points="51,52 56,57 56,88 51,93 46,88 46,57"/></g><g data-d="1" transform="translate(80,0)"><polygon data-s="a" class="s on" points="7,5 12,0 44,0 49,5 44,10 12,10"/><polygon data-s="g" class="s on" points="7,50 12,45 44,45 49,50 44,55 12,55"/><polygon data-s="d" class="s on" points="7,95 12,90 44,90 49,95 44,100 12,100"/><polygon data-s="f" class="s on" points="5,7 10,12 10,43 5,48 0,43 0,12"/><polygon data-s="b" class="s" points="51,7 56,12 56,43 51,48 46,43 46,12"/><polygon data-s="e" class="s on" points="5,52 10,57 10,88 5,93 0,88 0,57"/><polygon data-s="c" class="s on" points="51,52 56,57 56,88 51,93 46,88 46,57"/></g><g data-d="2" transform="translate(152,0)"><polygon data-s="a" class="s" points="7,5 12,0 44,0 49,5 44,10 12,10"/><polygon data-s="g" class="s" points="7,50 12,45 44,45 49,50 44,55 12,55"/><polygon data-s="d" class="s" points="7,95 12,90 44,90 49,95 44,100 12,100"/><polygon data-s="f" class="s" points="5,7 10,12 10,43 5,48 0,43 0,12"/><polygon data-s="b" class="s on" points="51,7 56,12 56,43 51,48 46,43 46,12"/><polygon data-s="e" class="s" points="5,52 10,57 10,88 5,93 0,88 0,57"/><polygon data-s="c" class="s on" points="51,52 56,57 56,88 51,93 46,88 46,57"/></g></g></svg><span class="unit">km/h</span></div>
+          <span class="lamp" id="abs">ABS</span>
+          <div class="gear"><svg class="gr" viewBox="0 0 76 100" aria-hidden="true"><g transform="skewX(-6) translate(6,0)"><g data-d="0" transform="translate(8,0)"><polygon data-s="a" class="s on" points="7,5 12,0 44,0 49,5 44,10 12,10"/><polygon data-s="g" class="s on" points="7,50 12,45 44,45 49,50 44,55 12,55"/><polygon data-s="d" class="s on" points="7,95 12,90 44,90 49,95 44,100 12,100"/><polygon data-s="f" class="s on" points="5,7 10,12 10,43 5,48 0,43 0,12"/><polygon data-s="b" class="s" points="51,7 56,12 56,43 51,48 46,43 46,12"/><polygon data-s="e" class="s" points="5,52 10,57 10,88 5,93 0,88 0,57"/><polygon data-s="c" class="s on" points="51,52 56,57 56,88 51,93 46,88 46,57"/></g></g></svg><span class="small">gear</span></div>
+        </div>
+        <div class="row"><span class="small" id="rpm">4,250 rpm</span></div>
+        <figcaption>One moment from a real ride: 61 km/h in fifth at 4,250 rpm.</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<main class="manual">
+  <div class="wrap">
+    <section>
+      <h2>What it reads from the bike</h2>
+      <table>
+        <tr><th>Speed</th><td class="yes">From the bike, checked against its odometer</td></tr>
+        <tr><th>Engine revs</th><td class="yes">From the bike, checked gear by gear</td></tr>
+        <tr><th>Gear</th><td class="yes">From the bike</td></tr>
+        <tr><th>Odometer</th><td class="yes">From the bike, matches the cluster</td></tr>
+        <tr><th>ABS warning lamp</th><td class="yes">From the bike</td></tr>
+        <tr><th>Fuel gauge</th><td class="maybe">Probably the fuel bars; still being checked</td></tr>
+        <tr><th>Brakes, battery</th><td>The bike does not send these</td></tr>
+      </table>
+      <p class="note">When the bike isn't connected, speed and distance come from your phone's GPS. Every reading in the app says where it came from.</p>
+    </section>
+
+    <section>
+      <h2>Also in the app</h2>
+      <ul>
+        <li>Ride recording in the background, with route, time, average and top speed.</li>
+        <li>A map with where you parked, and directions through Google Maps.</li>
+        <li>A garage for service records, document expiry reminders and ride history.</li>
+        <li>Home-screen widgets, a floating speedometer, and light and dark themes.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Install</h2>
+      <ol>
+        <li>Download OpenMoto.apk on your Android phone.</li>
+        <li>Open the file. If Android asks, allow your browser to install apps. Play Protect may say it doesn't recognise the developer; that's usual for apps from outside the Play Store.</li>
+        <li>Open OpenMoto and add your bike in Garage.</li>
+        <li>For bike readings, the bike must already be paired with your phone, for example by the TVS Connect app. Link it in Garage, then turn on Settings, Bluetooth, Start bike data.</li>
+      </ol>
+      <p class="note">To update, install the new file over the old one. Your rides and settings stay.</p>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <p>No account, no ads, no analytics. Rides, routes and logs stay on your phone, and you can delete them in the app. OpenMoto only goes online for map tiles from OpenStreetMap and bike descriptions from Wikipedia.</p>
+    </section>
+
+    <section>
+      <h2>Safety</h2>
+      <p>Set it up before you ride and leave the phone alone while moving. OpenMoto listens to the bike. With Start bike data on, it sends only the few start-up messages the official app sends, and never engine, ABS or firmware commands.</p>
+      <p>It has been tested on one 2024 Apache RTR 200 4V. On other bikes, rides, maps and the garage work, but bike readings may not.</p>
+    </section>
+
+    <section>
+      <details>
+        <summary>Check the download</summary>
+        <p>SHA-256 of OpenMoto.apk 0.0.10008:</p>
+        <p><code>a38a4b2687ce0a54663e61bdeab8e45070fc31d6581b277d9db48df64781af7a</code></p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Independent app, not made by or affiliated with TVS Motor Company. TVS and Apache are trademarks of TVS Motor Company.</p>
+    <p>&copy; 2026 Sammed-NJ. Free to download and use; all rights reserved. <a href="https://github.com/Sammed-NJ/openmoto/blob/main/LICENSE">Licence</a>. <a href="https://github.com/Sammed-NJ/openmoto/issues/new?template=ride-report.md">Report a problem</a>.</p>
+  </div>
+</footer>
+
+<script>
+// Key-on self-test, once: segments and RPM bar sweep, then the bike pulls away. The ABS lamp blinks until 5 km/h, like the real one.
+(function () {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var D = {" ": "", "0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg", "7": "abc", "8": "abcdefg", "9": "abcdfg"};
+  var spd = document.querySelectorAll(".spd [data-d]"), gr = document.querySelectorAll(".gr [data-d]");
+  var bars = document.querySelectorAll(".b"), abs = document.getElementById("abs"), rpm = document.getElementById("rpm");
+  function show(groups, text) {
+    groups.forEach(function (g, i) {
+      var on = D[text[i]] || "";
+      g.querySelectorAll(".s").forEach(function (s) { s.classList.toggle("on", on.indexOf(s.dataset.s) >= 0); });
+    });
+  }
+  function bar(n) { bars.forEach(function (b, i) { b.classList.toggle("on", i < n); }); }
+  function pad(n) { var s = String(n); return "   ".slice(s.length) + s; }
+  var t0 = performance.now();
+  function frame(now) {
+    var t = now - t0, done = false;
+    if (t < 1100) { // sweep: all segments lit, bar up and back
+      show(spd, "888"); show(gr, "8");
+      bar(Math.round(20 * (t < 550 ? t / 550 : (1100 - t) / 550)));
+      abs.classList.toggle("on", Math.floor(t / 250) % 2 === 0);
+      rpm.textContent = "";
+    } else if (t < 2600) { // pull away to 61 km/h, revs from the ride's measured rpm per km/h in each gear
+      var k = (t - 1100) / 1500, e = 1 - Math.pow(1 - k, 3), v = Math.round(61 * e);
+      var g = v < 12 ? 1 : v < 24 ? 2 : v < 36 ? 3 : v < 48 ? 4 : 5, r = Math.max(1500, Math.round(v * [200, 147, 104, 81.5, 68.2][g - 1] / 250) * 250);
+      show(spd, pad(v)); show(gr, String(g));
+      bar(Math.round(r / 500)); rpm.textContent = r.toLocaleString("en-IN") + " rpm";
+      abs.classList.toggle("on", v < 5 && Math.floor(t / 250) % 2 === 0);
+    } else { show(spd, " 61"); show(gr, "5"); bar(9); abs.classList.remove("on"); rpm.textContent = "4,250 rpm"; done = true; }
+    if (!done) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

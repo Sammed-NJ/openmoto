@@ -1,0 +1,30 @@
+OpenMoto licence
+
+Copyright (c) 2026 Sammed-NJ. All rights reserved.
+
+1. You may download the OpenMoto app (OpenMoto.apk) from this repository's
+   releases, install it on devices you own or control, and use it free of
+   charge.
+
+2. You may not:
+   a. sell, rent, sublicense or redistribute the app or any part of it,
+      including by uploading it to other websites or app stores;
+   b. modify the app, or decompile, disassemble or reverse engineer it,
+      except where applicable law allows this despite this restriction;
+   c. remove or change any copyright or licence notice.
+
+3. The website, text and images in this repository are covered by the same
+   copyright. You may link to them.
+
+4. The app is provided "as is", without warranty of any kind. You use it at
+   your own risk, including on a motorcycle. To the extent the law allows, the
+   author is not liable for any damage or loss arising from its use.
+
+5. OpenMoto is an independent app. It is not made by, endorsed by or
+   affiliated with TVS Motor Company. TVS and Apache are trademarks of
+   TVS Motor Company.
+
+6. Parts made by others keep their own licences: map data (c) OpenStreetMap
+   contributors (ODbL), bike descriptions from Wikipedia (CC BY-SA), and the
+   AndroidX and Jetpack Compose libraries included in the app (Apache
+   License 2.0, https://www.apache.org/licenses/LICENSE-2.0).
