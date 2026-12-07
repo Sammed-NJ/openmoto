@@ -21,10 +21,11 @@ Copyright (c) 2026 Sammed-NJ. All rights reserved.
    author is not liable for any damage or loss arising from its use.
 
 5. OpenMoto is an independent app. It is not made by, endorsed by or
-   affiliated with TVS Motor Company. TVS and Apache are trademarks of
-   TVS Motor Company.
+   affiliated with any motorcycle maker. Names of motorcycles and their
+   makers are trademarks of their owners.
 
 6. Parts made by others keep their own licences: map data (c) OpenStreetMap
    contributors (ODbL), bike descriptions from Wikipedia (CC BY-SA), and the
-   AndroidX and Jetpack Compose libraries included in the app (Apache
-   License 2.0, https://www.apache.org/licenses/LICENSE-2.0).
+   AndroidX and Jetpack Compose libraries included in the app, and the
+   Material Icons used in the app and on the website (Apache License 2.0,
+   https://www.apache.org/licenses/LICENSE-2.0).
