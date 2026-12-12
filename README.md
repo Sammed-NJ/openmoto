@@ -15,7 +15,7 @@ Riding companion for Android: records your rides, keeps your garage, and shows l
 
 - **Live data** from the bike over Bluetooth, every reading labelled with where it came from (bike, phone GPS or phone).
 - **Every ride recorded** in the background, with pause, resume and a live notification.
-- **SOS** sends your location by SMS to your own contacts, after a crash countdown or when you hold the button. Crash alert is a best-effort helper, not a certified detector.
+- **SOS** sends your location by SMS to your own contacts, after a crash countdown or when you hold the button, in your own words. WhatsApp, Telegram, Signal or another messenger opens with it ready to send. Crash alert is a best-effort helper, not a certified detector.
 - **Calls during a ride**: answer or decline with one big button, optional auto-reply.
 - **Map and parking**: save where you parked; navigation opens in your maps app.
 - **Your garage**: service log, documents, petrol price, ride history and achievements.
@@ -45,11 +45,11 @@ Choose a bike type (street, sport, adventure, cruiser, scooter and more) and a p
 
 1. Open [the download page](https://sammed-nj.github.io/openmoto/) on your phone and tap **Download OpenMoto**.
 2. Open the downloaded `OpenMoto.apk`. If Android asks, allow your browser to install apps.
-3. New versions install over the old one and keep your data. The app checks once a day and tells you when one is out.
+3. New versions install over the old one and keep your data. The app checks every few hours (or tap Check for updates in About) and tells you when one is out.
 
 ## Privacy
 
-No account, no ads, no tracking. Rides, routes, parking and garage stay on your phone. The app only goes online for map tiles, bike lookups, the daily update check and the petrol price when you tap Get price. Your location leaves the phone only in an SOS text to your own contacts.
+No account, no ads, no tracking. Rides, routes, parking and garage stay on your phone. The app only goes online for map tiles, bike lookups, the daily update check and the petrol price when you tap Get price. Your location leaves the phone only in an SOS: a text to your own contacts, and a messenger message only when you tap Send there.
 
 ## About
 
